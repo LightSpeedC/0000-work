@@ -1,0 +1,239 @@
+﻿<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="format-detection" content="telephone=no">
+<title>クラウドの Win11 試験環境の調査</title>
+<style>
+:root{--navy1:#12224d;--navy2:#2f5fbf;--ink:#1c2330;--ink-soft:#4a5568;--line:#d9dfe8;--code-bg:#f4f6fa;--accent:#12224d;--accent2:#2f5fbf;--soft:#f2f5fb}
+*{box-sizing:border-box}
+html{background:#fff}
+body{margin:0;background:#fff;color:#1c2330;font-family:"Yu Gothic UI","Hiragino Sans","Noto Sans CJK JP",Meiryo,sans-serif;font-size:15.5px;line-height:1.85}
+a{color:#1a4fa0}
+.wrap{max-width:1600px;margin:0 auto;padding:0 30px}
+
+/* タイトルバー */
+.titlebar{padding:34px 0 30px;color:#fff;background:#12224d;background:linear-gradient(135deg,var(--navy1,#12224d),var(--navy2,#2f5fbf))}
+.titlebar .inner{max-width:1600px;margin:0 auto;padding:0 30px;display:flex;align-items:center;gap:28px;flex-wrap:wrap}
+.titlebar .text{flex:1 1 520px;min-width:0}
+.titlebar h1{margin:0 0 10px;font-size:1.95em;line-height:1.4;color:#fff;background:transparent}
+.titlebar .lead{margin:0 0 6px;color:#dfe7fb;background:transparent;font-size:1.02em}
+.titlebar .date{margin:0;color:#c9d6f5;background:transparent;font-size:.86em}
+.titlebar .hero{flex:0 1 300px;max-width:100%}
+.titlebar .hero svg{display:block;max-width:100%;height:auto}
+
+/* 戻るリンク */
+.backlink{margin:18px 0 0}
+.back-home{display:inline-flex;align-items:center;padding:6px 14px;border-radius:6px;text-decoration:none;color:#fff;background:#12224d;background:linear-gradient(100deg,var(--navy1,#12224d),var(--navy2,#2f5fbf))}
+.back-home svg{display:block}
+
+/* 目次 */
+.toc{margin:22px 0 6px}
+.toc ol{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0;counter-reset:toc}
+.toc li{counter-increment:toc;max-width:100%}
+.toc ol a{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;white-space:normal;width:310px;max-width:100%;padding:8px 12px;border-radius:6px;font-weight:700;font-size:.92em;line-height:1.5;text-decoration:none;color:#fff;background:#12224d;background:linear-gradient(100deg,var(--accent,#12224d),var(--accent2,#2f5fbf))}
+.toc ol a::before{content:counter(toc) ". "}
+
+/* 章のアクセント (5 章: 280 / 210 / 140 / 70 / 0) */
+.ch01{--accent:hsl(280,78%,25%);--accent2:hsl(280,58%,55%);--soft:hsl(280,28%,95%)}
+.ch02{--accent:hsl(210,78%,25%);--accent2:hsl(210,58%,55%);--soft:hsl(210,28%,95%)}
+.ch03{--accent:hsl(140,78%,25%);--accent2:hsl(140,58%,55%);--soft:hsl(140,28%,95%)}
+.ch04{--accent:hsl(70,78%,25%);--accent2:hsl(70,58%,55%);--soft:hsl(70,28%,95%)}
+.ch05{--accent:hsl(0,78%,25%);--accent2:hsl(0,58%,55%);--soft:hsl(0,28%,95%)}
+
+section{margin:34px 0;padding:4px 26px 26px;border:1px solid #d9dfe8;border-radius:12px;color:#1c2330;background:#fff;background:linear-gradient(180deg,var(--soft,#f2f5fb),#fff)}
+section h1{margin:26px 0 20px;padding:14px 20px;border-radius:8px;font-size:1.55em;line-height:1.45;color:#fff;background:#12224d;background:linear-gradient(100deg,var(--accent,#12224d),var(--accent2,#2f5fbf));box-shadow:0 4px 14px rgba(18,34,77,.25)}
+section h2{margin:30px 0 12px;padding:6px 12px;border-left:6px solid var(--accent,#12224d);font-size:1.2em;line-height:1.5;color:var(--accent,#12224d);background:#fff;background:linear-gradient(90deg,var(--soft,#f2f5fb),#fff)}
+section h3{display:inline-block;margin:20px 0 8px;padding-bottom:3px;border-bottom:2px dotted var(--accent2,#2f5fbf);font-size:1.05em;color:#1c2330;background:transparent}
+p{margin:.7em 0}
+code{padding:1px 6px;border:1px solid #d9dfe8;border-radius:4px;background:#f4f6fa;color:#17335f;font-size:.92em}
+
+/* 図 */
+.fig{margin:20px 0}
+.fig svg{display:block;margin:0 auto;max-width:100%;height:auto}
+.fig figcaption{margin-top:6px;text-align:center;color:#4a5568;background:transparent;font-size:.88em}
+
+/* 表 */
+.tablewrap{margin:16px 0;overflow-x:auto}
+table{width:100%;border-collapse:separate;border-spacing:0;border-radius:8px;overflow:hidden;box-shadow:0 2px 8px rgba(18,34,77,.12);background:#fff}
+th{padding:9px 12px;text-align:left;color:#fff;background:#12224d;background:linear-gradient(100deg,var(--accent,#12224d),var(--accent2,#2f5fbf))}
+td{padding:9px 12px;vertical-align:top;color:#1c2330;background:#fff;border-top:1px solid #d9dfe8}
+tr:nth-child(even) td{background:#fafbfe}
+td.nowrap{white-space:nowrap}
+
+/* バッジ */
+.badge{display:inline-block;padding:0 10px;border-radius:6px;font-size:.86em;font-weight:700;white-space:nowrap;color:#fff}
+.b-ok{background:#1d7a3c;background:linear-gradient(100deg,#1d7a3c,#45b56c)}
+.b-ng{background:#a51f22;background:linear-gradient(100deg,#a51f22,#e05a5c)}
+.b-warn{background:#b8620a;background:linear-gradient(100deg,#b8620a,#f0a548)}
+.b-none{background:#5a6472;background:linear-gradient(100deg,#5a6472,#97a1ae)}
+
+/* callout */
+.callout{margin:18px 0;padding:12px 18px;border-left:6px solid var(--accent,#12224d);border-radius:0 8px 8px 0;color:#1c2330;background:#fff;background:linear-gradient(180deg,var(--soft,#f2f5fb),#fff)}
+.callout strong{color:var(--accent,#12224d);background:transparent}
+.callout p{margin:.4em 0}
+
+/* 案の箱 */
+.idea{margin:20px 0;padding:14px 20px 16px;border:2px dashed var(--accent2,#2f5fbf);border-radius:12px;color:#1c2330;background:#fff}
+.idea .idea-title{margin:0 0 6px;font-size:1.08em;font-weight:700}
+.idea .tag{display:inline-block;margin-right:8px;padding:0 12px;border-radius:6px;color:#fff;background:#12224d;background:linear-gradient(100deg,var(--accent,#12224d),var(--accent2,#2f5fbf));white-space:nowrap}
+.idea dl{display:grid;grid-template-columns:9em 1fr;gap:6px 16px;margin:8px 0 0}
+.idea dt{font-weight:700;color:var(--accent,#12224d);background:transparent}
+.idea dd{margin:0;color:#1c2330;background:transparent}
+@media (max-width:640px){
+  .idea dl{grid-template-columns:1fr;gap:0}
+  .idea dd{margin-bottom:8px}
+  section{padding:4px 14px 20px}
+}
+
+footer.foot{margin:40px 0 0;padding:18px 0 30px;color:#1c2330;background:#fff}
+</style>
+</head>
+<body>
+
+<div class="titlebar">
+  <div class="inner">
+    <div class="text">
+      <h1>クラウドで Win11 のテスト開発環境を用意するには</h1>
+      <p class="lead">Docker などを使ってよい前提で、選択肢と、このクラウドのコンテナで確かめたこと、日本語版の Win11 が使えるかをまとめた調査です。</p>
+      <p class="date">📅 作成: 2026-12-02 / 更新: 2026-12-02</p>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <p class="backlink"><a class="back-home" href="../../README.html" aria-label="README へ戻る" title="README へ戻る"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3 2 12h3v8h5v-6h4v6h5v-8h3z" fill="#fff"/></svg></a></p>
+
+  <nav class="toc" aria-label="目次">
+    <ol>
+      <li class="ch01"><a href="#ch01">このコンテナで確かめたこと</a></li>
+      <li class="ch02"><a href="#ch02">選択肢を並べると</a></li>
+      <li class="ch03"><a href="#ch03">日本語版は使えるか</a></li>
+      <li class="ch04"><a href="#ch04">おすすめの順番</a></li>
+      <li class="ch05"><a href="#ch05">決めること・確かめること</a></li>
+    </ol>
+  </nav>
+
+  <section class="ch01" id="ch01">
+    <h1>このクラウドのコンテナでは、Win11 を立てられない</h1>
+    <p>クラウドのコンテナで、Docker などを使って Win11 の試験環境を作れるかを、コンテナの中で調べました。</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>調べたもの</th><th>結果</th><th>意味</th></tr></thead>
+        <tbody>
+          <tr><td><code>/dev/kvm</code></td><td><span class="badge b-ng">無い</span></td><td>ハードウェアによる仮想化が使えない</td></tr>
+          <tr><td>CPU の仮想化機能 (vmx・svm)</td><td><span class="badge b-ng">表示なし</span></td><td>同上</td></tr>
+          <tr><td><code>docker</code></td><td><span class="badge b-warn">クライアントのみ</span></td><td>デーモンは動いていない。起動できるかは試していない</td></tr>
+          <tr><td><code>qemu</code>・<code>wine</code></td><td><span class="badge b-ng">入っていない</span></td><td>入れるには、ネットワークの許可が要る可能性がある</td></tr>
+          <tr><td>CPU・メモリ・ディスクの空き</td><td><span class="badge b-ok">4 コア・15GB・約 30GB</span></td><td>Win11 のイメージは大きく、ディスクの余裕は小さい (見込み)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>ここから言えること</h2>
+    <ul>
+      <li><strong>Docker の Windows コンテナは、Windows のホストの上でしか動きません。</strong>Linux のコンテナで Windows は動きません (一般に知られている仕様で、ここでは試していません)。</li>
+      <li><strong>「Docker の中で Win11 を動かす」型 (dockur/windows など) は、<code>/dev/kvm</code> を前提にしています。</strong>無い環境では CPU をソフトで真似るため、試験に使える速さにはならない見込みです (試していません)。</li>
+      <li>したがって、仮想化が使える別のマシンに Win11 を置き、クラウドのセッションからはそこへ届かせる形になります。</li>
+    </ul>
+  </section>
+
+  <section class="ch02" id="ch02">
+    <h1>選択肢を、本物の Win11 かどうかで並べると</h1>
+    <figure class="fig">
+      <svg viewBox="0 0 960 390" font-family="'Yu Gothic UI','Hiragino Sans','Noto Sans CJK JP',Meiryo,sans-serif" role="img" aria-label="選択肢を、本物の Win11 か、追加の準備が多いかで並べた図">
+        <title>選択肢の位置づけ</title>
+        <defs>
+          <linearGradient id="g-02-1a" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="hsl(233.3,78%,25%)"/><stop offset="1" stop-color="hsl(233.3,58%,55%)"/></linearGradient><linearGradient id="g-02-1b" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="hsl(186.7,78%,25%)"/><stop offset="1" stop-color="hsl(186.7,58%,55%)"/></linearGradient><linearGradient id="g-02-1c" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="hsl(140,78%,25%)"/><stop offset="1" stop-color="hsl(140,58%,55%)"/></linearGradient><linearGradient id="g-02-1d" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="hsl(93.3,78%,25%)"/><stop offset="1" stop-color="hsl(93.3,58%,55%)"/></linearGradient><linearGradient id="g-02-1e" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="hsl(25,78%,25%)"/><stop offset="1" stop-color="hsl(25,58%,55%)"/></linearGradient>
+        </defs>
+        <text x="30" y="26" font-size="14" font-weight="700" fill="#4a5568">↑ すぐ使える</text>
+        <text x="30" y="372" font-size="14" font-weight="700" fill="#4a5568">↓ 追加の準備が多い</text>
+        <text x="330" y="26" font-size="14" font-weight="700" text-anchor="middle" fill="#4a5568">Win11 ではない・近いもの</text>
+        <text x="770" y="26" font-size="14" font-weight="700" text-anchor="middle" fill="#0e712f">本物の Win11</text>
+        <path d="M560 36 V360" stroke="#a51f22" stroke-width="2.5" stroke-dasharray="8 6"/>
+        <rect x="130" y="60" width="200" height="58" rx="12" fill="url(#g-02-1a)"/><text x="230.0" y="85" font-size="16" font-weight="700" text-anchor="middle" fill="#fff">Wine・pwsh</text><text x="230.0" y="105" font-size="12.5" text-anchor="middle" fill="#fff">Linux 上でスクリプトの論理だけ</text>
+        <rect x="350" y="60" width="190" height="58" rx="12" fill="url(#g-02-1b)"/><text x="445.0" y="85" font-size="16" font-weight="700" text-anchor="middle" fill="#fff">GitHub Actions</text><text x="445.0" y="105" font-size="12.5" text-anchor="middle" fill="#fff">Windows Server 系のランナー</text>
+        <rect x="640" y="60" width="260" height="58" rx="12" fill="url(#g-02-1c)"/><text x="770.0" y="85" font-size="16" font-weight="700" text-anchor="middle" fill="#fff">手元の Windows PC</text><text x="770.0" y="105" font-size="12.5" text-anchor="middle" fill="#fff">今の共有環境・追加費用なし</text>
+        <rect x="640" y="170" width="260" height="58" rx="12" fill="url(#g-02-1d)"/><text x="770.0" y="195" font-size="16" font-weight="700" text-anchor="middle" fill="#fff">Dev Box・Windows 365・Azure VM</text><text x="770.0" y="215" font-size="12.5" text-anchor="middle" fill="#fff">使い捨てにしやすい・課金あり</text>
+        <rect x="640" y="280" width="260" height="58" rx="12" fill="url(#g-02-1e)"/><text x="770.0" y="305" font-size="16" font-weight="700" text-anchor="middle" fill="#fff">Linux VM + dockur/windows</text><text x="770.0" y="325" font-size="12.5" text-anchor="middle" fill="#fff">KVM が使える VM を別に借りる</text>
+      </svg>
+      <figcaption>図: 選択肢の位置づけ (横は本物の Win11 かどうか、縦は準備の量)</figcaption>
+    </figure>
+
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>方法</th><th>Win11 か</th><th>クラウドからの使い方</th><th>向いているもの</th><th>確認</th></tr></thead>
+        <tbody>
+          <tr><td><strong>GitHub Actions</strong> の Windows ランナー</td><td>Windows Server 系。Win11 のクライアント版ではない (Win11 の ARM ランナーもあるはずだが未確認)</td><td>ワークフローを push し、結果を <code>gh api</code> で読む</td><td><code>.ps1</code>・<code>.cmd</code> の試験、ビルド、自動で回す試験</td><td><span class="badge b-warn">未確認</span></td></tr>
+          <tr><td><strong>手元の Windows PC</strong></td><td>本物の Win11</td><td>信頼の承認が済んだセッション経由、または Remote Control でフォルダへ接続する</td><td>いまの運用の延長。追加費用なし</td><td><span class="badge b-warn">未確認</span></td></tr>
+          <tr><td><strong>Dev Box・Windows 365・Azure の Win11 VM</strong></td><td>本物の Win11</td><td>VM に Claude Code と Remote Control を入れ、フォルダを共有してクラウドのセッションから接続する</td><td>画面を使う試験・インストーラ・Win11 固有の挙動</td><td><span class="badge b-warn">未確認</span></td></tr>
+          <tr><td><strong>Linux VM + dockur/windows</strong></td><td>本物の Win11 (評価版 ISO・期限付き)</td><td>KVM が使える Linux VM (入れ子の仮想化ができる Azure・GCP、AWS の <code>.metal</code>) を借り、<code>--device=/dev/kvm</code> 付きで動かす</td><td>壊して作り直す、使い捨ての Win11</td><td><span class="badge b-warn">未確認</span></td></tr>
+          <tr><td><strong>Wine・PowerShell (<code>pwsh</code>) on Linux</strong></td><td>違う</td><td>このコンテナで動く</td><td>スクリプトの論理を粗く確かめる。Win11 の試験の代わりにはならない</td><td><span class="badge b-warn">未確認</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>「確認」の列は、実際に動かして確かめたかどうかです。どの方法も、動かしてはいません。確かめたのは、このコンテナの中の事実と、公式ページの記述 (日本語版は次の章) です。</p>
+  </section>
+
+  <section class="ch03" id="ch03">
+    <h1>日本語版の Win11 は使えるか ── 英語版だけ、ではない</h1>
+    <p>結論は、<strong>Win11 そのものは日本語版を用意できる</strong>、です。ただし、方法ごとに事情が違います。下の表の「確認」は、公式ページの記述を読んで確かめたかどうかで、実際に動かして確かめたものではありません。</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>方法</th><th>日本語版にするには</th><th>確認</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Microsoft の製品版 ISO</strong></td><td>ダウンロードページの製品の言語に、Japanese 64-bit の行がある。マルチエディション ISO。</td><td><span class="badge b-ok">公式ページで確認</span> <span class="badge b-warn">選択肢の一覧は未確認</span></td></tr>
+          <tr><td><strong>Microsoft の評価版 ISO</strong> (Enterprise・90 日)</td><td>評価版ページの言語の一覧に Japanese がある。ただし取得した画面のダウンロードのリンクは英語 (en-US) のものだった。日本語の ISO を選ぶ手順は確かめていない。期限が切れると 1 時間ごとに停止し、サインインには Microsoft アカウントが要る。</td><td><span class="badge b-warn">手順は未確認</span></td></tr>
+          <tr><td><strong>dockur/windows</strong></td><td>既定は英語版。環境変数 <code>LANGUAGE</code> で言語を指定でき、選択肢に Japanese がある。<code>VERSION=11</code> と組み合わせた例は README に無い。KVM のある Linux ホストが前提。</td><td><span class="badge b-warn">組み合わせは未確認</span></td></tr>
+          <tr><td><strong>英語版に日本語の言語パックを足す</strong></td><td>言語パックの一覧に ja-JP がある (Windows 10 と 11 が対象)。<code>Install-Language ja-JP</code> が使える。Home Single Language と Home Country Specific には足せない。ページの更新は 2021〜2023 年で、最新の Win11 で同じかは確定できない。</td><td><span class="badge b-ok">公式ページで確認</span></td></tr>
+          <tr><td><strong>Windows 365</strong></td><td>プロビジョニングポリシーに「Language &amp; Region」の設定があり、選んだ言語パックが Cloud PC に入る。一覧に日本語があるかは、ページに載っていない。</td><td><span class="badge b-warn">日本語は不明</span></td></tr>
+          <tr><td><strong>Dev Box</strong></td><td>言語・ロケールの記述が見つからなかった。上の「言語パックを足す」方法が使えれば、日本語にできる見込み (推測)。</td><td><span class="badge b-none">不明</span></td></tr>
+          <tr><td><strong>GitHub Actions</strong></td><td>ランナーは Windows Server 2025 (10.0.26100)。Win11 ではない。言語・ロケールの記述は見つからなかった。日本語の言語パックを足せるかも未確認。<strong>日本語版の画面や挙動を見る試験には、向かない見込み</strong> (推測)。</td><td><span class="badge b-none">不明</span></td></tr>
+          <tr><td><strong>Wine・<code>pwsh</code> on Linux</strong></td><td>Win11 ではないので、対象外。</td><td><span class="badge b-none">対象外</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout callout-important">
+      <p><strong>表示言語を日本語にしても、日本語版と同じ挙動になるとは限りません</strong></p>
+      <p>英語版に日本語の言語パックを足すと、表示は日本語になります。しかし、文字コードに効く「システムロケール」(非 Unicode のプログラムの言語。日本語版では既定が 932) は別の設定で、変えて再起動しないと、英語のまま残るのが一般的です。<code>.cmd</code>・<code>.ps1</code> の文字コードを見る試験では、この設定も <code>ja-JP</code> にしたかを確かめます。ここでは試していません (一般知識)。</p>
+    </div>
+  </section>
+
+  <section class="ch04" id="ch04">
+    <h1>おすすめは、安く始めて、必要になったら本物へ</h1>
+    <ol>
+      <li><strong>まず GitHub Actions に Windows の試験を足す。</strong>このコンテナだけで完結し、追加の仮想マシンが要りません。<code>.cmd</code>・<code>.ps1</code> が多いリポジトリ (<code>ai-agent-tools</code> など) では、これで足りる部分が大きいはずです。ただし日本語版の挙動を見る試験は、ここでは足りません (前の章)。</li>
+      <li><strong>画面・Win11 固有の挙動・日本語版の挙動は、本物の Win11 で見る。</strong>手元の PC か、使い捨てにしやすい Dev Box に Remote Control をつなぎ、クラウドのセッションからそのフォルダへ接続します。</li>
+      <li><strong>dockur/windows は 3 番目。</strong>「Win11 を壊して作り直す」使い方が要るときに、仮想化が使える Linux VM を借りて使います。</li>
+    </ol>
+  </section>
+
+  <section class="ch05" id="ch05">
+    <h1>決めること、確かめること</h1>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>項目</th><th>内容</th></tr></thead>
+        <tbody>
+          <tr><td class="nowrap">日本語版の何を見るか</td><td>表示の文言・システムロケール (文字コード)・IME のどれか。ロケールまで見るなら、言語パックを足すだけでは足りない。</td></tr>
+          <tr><td class="nowrap">何を試験するか</td><td>スクリプト (<code>.ps1</code>・<code>.cmd</code>)・Playwright の画面・インストーラ、のどれが中心か。これで選択肢が変わる。</td></tr>
+          <tr><td class="nowrap">費用とライセンス</td><td>Dev Box・Windows 365・Azure の VM は、Win11 のライセンスと時間課金が要る。dockur/windows が使う評価版 ISO は期限付き。</td></tr>
+          <tr><td class="nowrap">ネットワークの許可</td><td>Windows の ISO、Azure や Dev Box の API は、いまの環境では引けない可能性が高い。GitHub Actions は、リポジトリへの push だけで済む。</td></tr>
+          <tr><td class="nowrap">日本語の ISO の入手</td><td>評価版の日本語 ISO を選ぶ手順と、dockur/windows の <code>LANGUAGE</code> と <code>VERSION=11</code> の組み合わせは、動かして確かめていない。</td></tr>
+          <tr><td class="nowrap">ワークフローの push</td><td><code>.github/workflows/</code> に push できるか (権限) は、確かめていない。</td></tr>
+          <tr><td class="nowrap">Remote Control</td><td>Windows の VM でフォルダを共有できる版かは、確かめていない。共有できないフォルダがあり得る。</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<footer class="foot">
+  <div class="wrap">
+    <p class="backlink"><a class="back-home" href="../../README.html" aria-label="README へ戻る" title="README へ戻る"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3 2 12h3v8h5v-6h4v6h5v-8h3z" fill="#fff"/></svg></a></p>
+  </div>
+</footer>
+
+</body>
+</html>
